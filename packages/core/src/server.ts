@@ -1341,6 +1341,42 @@ export function createCoreServer(options: CoreServerOptions) {
           );
       }
 
+      if (url.pathname === "/api/models/refresh" && method === "POST") {
+        return req
+          .json()
+          .catch(() => ({}))
+          .then(async (payload: unknown) => {
+            const body = (payload ?? {}) as {
+              baseUrl?: string;
+              apiKey?: string;
+            };
+            const settings = db.getSettings();
+            const baseUrl =
+              body.baseUrl?.trim() ||
+              settings.torve_api_base_url ||
+              "https://api.torveai.com/v1";
+            const apiKey =
+              body.apiKey?.trim() || settings.torve_api_key || "";
+            const models = await catalog.fetchLiveModels(baseUrl, apiKey);
+            return jsonResponse({
+              ok: true,
+              models,
+              totalCount: models.length,
+              source: "live" as const,
+              fetchedAt: new Date().toISOString(),
+            });
+          })
+          .catch((err) =>
+            jsonResponse(
+              {
+                ok: false,
+                error: err instanceof Error ? err.message : String(err),
+              },
+              502
+            )
+          );
+      }
+
       if (url.pathname === "/api/models" && method === "GET") {
         const refresh = url.searchParams.get("refresh") === "1";
         const q = url.searchParams.get("q") ?? "";

@@ -38,6 +38,7 @@ import {
   fetchSandboxCapabilities,
   fetchSettings,
   fetchSystemDoctor,
+  refreshLiveModels,
   saveCloudSandboxSettings,
   saveMcpServers,
   saveModelPresets,
@@ -45,6 +46,9 @@ import {
   testMcpServer,
   testModelConnection,
 } from "../lib/core";
+
+import { ModelPicker } from "../components/ui/ModelPicker";
+import { useToast } from "../components/common/ToastProvider";
 
 interface SettingsPageProps {
   coreOnline: boolean;
@@ -71,6 +75,7 @@ export function SettingsPage({
   coreOnline,
   onStartOsPreview,
 }: SettingsPageProps) {
+  const { pushToast } = useToast();
   const [baseUrl, setBaseUrl] = useState(DEFAULT_BASE_URL);
   const [apiKey, setApiKey] = useState("");
   const [executionMode, setExecutionMode] = useState("prod_safe");
@@ -173,6 +178,20 @@ export function SettingsPage({
         );
         setModels(m.models);
         setModelsSource(m.source);
+        // Auto-fetch live /models list if an API key is saved and we're still on seed
+        const savedKey = (s.torve_api_key || "").trim();
+        const savedUrl = (s.torve_api_base_url || DEFAULT_BASE_URL).trim();
+        if (savedKey && m.source === "seed") {
+          void refreshLiveModels({ baseUrl: savedUrl, apiKey: savedKey })
+            .then((live) => {
+              if (!active) return;
+              setModels(live.models);
+              setModelsSource("live");
+            })
+            .catch(() => {
+              // Keep seed quietly on auto-refresh; manual click shows exact error
+            });
+        }
         setMcpServers(mcp);
         setSandboxCaps(caps);
         setCacheStats(cStats);
@@ -206,13 +225,18 @@ export function SettingsPage({
     setLoadingModels(true);
     setError(null);
     try {
-      const m = await fetchModels({ refresh: true });
+      const m = await refreshLiveModels({
+        baseUrl: baseUrl.trim() || DEFAULT_BASE_URL,
+        apiKey: apiKey.trim(),
+      });
       setModels(m.models);
-      setModelsSource(m.source);
+      setModelsSource("live");
+      pushToast(`Loaded ${m.models.length} live models from Torve AI.`, "success");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to refresh models."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Failed to refresh models.";
+      setError(msg);
+      pushToast(msg, "error");
     } finally {
       setLoadingModels(false);
     }
@@ -652,15 +676,7 @@ export function SettingsPage({
             </div>
           </div>
 
-          <datalist id="torve-models-datalist">
-            {models.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </datalist>
-
-          <div className="overflow-x-auto">
+          <div className="overflow-visible">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[rgba(134,239,172,0.09)] text-[10px] font-semibold uppercase tracking-wider text-[#5A7365]">
@@ -677,39 +693,25 @@ export function SettingsPage({
                       <div className="text-[10px] text-[#5e687c]">{hint}</div>
                     </td>
                     <td className="py-2.5 pr-4">
-                      <input
-                        type="text"
-                        list="torve-models-datalist"
+                      <ModelPicker
                         value={activeMapping?.[role]?.primary ?? ""}
-                        onChange={(e) =>
-                          updateRoleModel(
-                            activePresetTab,
-                            role,
-                            "primary",
-                            e.target.value
-                          )
+                        onChange={(val) =>
+                          updateRoleModel(activePresetTab, role, "primary", val)
                         }
-                        placeholder="provider/model-id"
+                        models={models}
                         disabled={loading || !activeMapping}
-                        className="w-full min-w-[210px] rounded border border-[rgba(134,239,172,0.14)] bg-[#080E0B] px-2.5 py-1.5 font-mono text-[11px] text-[#E7F2EB] placeholder-[#4a5263] focus:border-emerald-500/60 focus:outline-none disabled:opacity-50"
+                        placeholder="Search primary model..."
                       />
                     </td>
                     <td className="py-2.5">
-                      <input
-                        type="text"
-                        list="torve-models-datalist"
+                      <ModelPicker
                         value={activeMapping?.[role]?.fallback ?? ""}
-                        onChange={(e) =>
-                          updateRoleModel(
-                            activePresetTab,
-                            role,
-                            "fallback",
-                            e.target.value
-                          )
+                        onChange={(val) =>
+                          updateRoleModel(activePresetTab, role, "fallback", val)
                         }
-                        placeholder="provider/model-id"
+                        models={models}
                         disabled={loading || !activeMapping}
-                        className="w-full min-w-[210px] rounded border border-[rgba(134,239,172,0.14)] bg-[#080E0B] px-2.5 py-1.5 font-mono text-[11px] text-[#E7F2EB] placeholder-[#4a5263] focus:border-emerald-500/60 focus:outline-none disabled:opacity-50"
+                        placeholder="Search fallback model..."
                       />
                     </td>
                   </tr>

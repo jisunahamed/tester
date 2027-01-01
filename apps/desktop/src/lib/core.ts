@@ -104,6 +104,41 @@ export async function fetchModels(options?: {
   };
 }
 
+export async function refreshLiveModels(payload: {
+  baseUrl?: string;
+  apiKey?: string;
+}): Promise<{
+  models: TorveModelInfo[];
+  totalCount: number;
+  source: "live";
+  fetchedAt: string;
+}> {
+  const res = await fetch(`${CORE_HTTP_URL}/api/models/refresh`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = (await res.json()) as {
+    ok: boolean;
+    models?: TorveModelInfo[];
+    totalCount?: number;
+    source?: "live";
+    fetchedAt?: string;
+    error?: string;
+  };
+  if (!res.ok || !data.ok || !data.models) {
+    throw new Error(
+      data.error ?? `Failed to refresh models: HTTP ${res.status}`
+    );
+  }
+  return {
+    models: data.models,
+    totalCount: data.totalCount ?? data.models.length,
+    source: "live",
+    fetchedAt: data.fetchedAt ?? new Date().toISOString(),
+  };
+}
+
 export async function fetchModelPresets(): Promise<ModelPresetsConfig> {
   const res = await fetch(`${CORE_HTTP_URL}/api/models/presets`, {
     method: "GET",
