@@ -1,0 +1,23 @@
+{
+  "name": "torve-qa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Torve QA — High-speed Windows desktop Agentic QA Testing Harness",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "start": "bun run scripts/start-prod.ts",
+    "stage:sidecar": "bun run scripts/stage-sidecar.ts",
+    "package:windows": "bun run scripts/package-windows.ts",
+    "dev:core": "bun run --cwd packages/core dev",
+    "dev:ui": "bun run --cwd apps/desktop dev",
+    "dev:desktop": "bun run --cwd apps/desktop tauri:dev",
+    "build:ui": "bun run --cwd apps/desktop build",
+    "typecheck": "bun run --cwd packages/shared typecheck && bun run --cwd packages/core typecheck && bun run --cwd apps/desktop typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

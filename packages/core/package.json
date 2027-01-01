@@ -1,0 +1,28 @@
+{
+  "name": "@torve-qa/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "^0.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@opentelemetry/api": "^1.10.0",
+    "@torve-qa/shared": "workspace:*",
+    "ai": "^4.2.0",
+    "fflate": "^0.8.4",
+    "patchright": "^1.66.1",
+    "postgres": "^4.4.0",
+    "zod": "^3.24.2",
+    "zod-to-json-schema": "^3.25.2"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.4",
+    "typescript": "^5.8.2"
+  }
+}

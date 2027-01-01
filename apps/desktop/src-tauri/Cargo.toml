@@ -1,0 +1,26 @@
+[package]
+name = "torve-qa-desktop"
+version = "0.1.0"
+description = "Torve QA — Agentic Testing Harness"
+authors = ["Torve QA"]
+edition = "2021"
+
+[lib]
+name = "torve_qa_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.33"
+
+[target.'cfg(windows)'.dependencies]
+uiautomation = "0.16"
+xcap = "0.4"
+enigo = "0.3"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+base64 = "0.22"

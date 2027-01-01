@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.bun/
+.bun-cache/
+
+# Builds & packaged resources
+dist/
+apps/desktop/dist/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/resources/
+
+# Local data, DBs, evidence & exports
+.torve-qa/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+data/
+evidence/
+exports/
+tmp/
+
+# Env & logs
+.env
+.env.*
+!.env.example
+*.log
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
